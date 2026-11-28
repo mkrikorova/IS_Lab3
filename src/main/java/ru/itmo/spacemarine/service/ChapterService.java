@@ -130,25 +130,30 @@ public class ChapterService {
      * их нужно перевести в орден reassignToId (выбирает пользователь).
      * Командующий может перевести бойцов только в свой орден, администратор — в любой.
      */
+    @Transactional(Transactional.TxType.NOT_SUPPORTED)
     public void delete(Integer id, Integer reassignToId) {
-        Chapter c = get(id);
-        access.requireManage(c);
-        long linked = repository.countMarines(id);
-        if (linked > 0) {
-            if (reassignToId == null) {
-                throw new LinkedObjectsException(
-                        "С орденом связано десантников: " + linked + ". Выберите орден для перепривязки", linked);
+        serializable.execute("ChapterService.delete", () -> {
+            Chapter c = get(id);
+            access.requireManage(c);
+            long linked = repository.countMarines(id);
+            if (linked > 0) {
+                if (reassignToId == null) {
+                    throw new LinkedObjectsException(
+                            "С орденом связано десантников: " + linked + ". Выберите орден для перепривязки", linked);
+                }
+                if (reassignToId.equals(id)) {
+                    throw new BadRequestException("Нельзя перепривязать десантников на удаляемый орден");
+                }
+                access.requireAssignTo(get(reassignToId));
+                uniqueness.requireChapterReassignmentUnique(id, reassignToId);
+                repository.reassignMarines(id, reassignToId);
+                events.fire(new ChangeEvent("spaceMarine", ChangeEvent.Action.UPDATED, null));
             }
-            if (reassignToId.equals(id)) {
-                throw new BadRequestException("Нельзя перепривязать десантников на удаляемый орден");
-            }
-            access.requireAssignTo(get(reassignToId));
-            repository.reassignMarines(id, reassignToId);
-            events.fire(new ChangeEvent("spaceMarine", ChangeEvent.Action.UPDATED, null));
-        }
-        repository.delete(c);
-        repository.flush();
-        events.fire(new ChangeEvent(ENTITY, ChangeEvent.Action.DELETED, id));
+            repository.delete(c);
+            repository.flush();
+            events.fire(new ChangeEvent(ENTITY, ChangeEvent.Action.DELETED, id));
+            return null;
+        });
     }
 
     public Chapter get(Integer id) {

@@ -7,6 +7,7 @@ import jakarta.transaction.Transactional;
 import ru.itmo.spacemarine.dto.ImportOperationDto;
 import ru.itmo.spacemarine.dto.PageDto;
 import ru.itmo.spacemarine.model.ImportOperation;
+import ru.itmo.spacemarine.model.ImportStatus;
 import ru.itmo.spacemarine.repository.ImportOperationRepository;
 import ru.itmo.spacemarine.repository.UserRepository;
 import ru.itmo.spacemarine.security.AccessPolicy;
@@ -16,11 +17,7 @@ import ru.itmo.spacemarine.service.exception.BadRequestException;
 import ru.itmo.spacemarine.service.exception.NotFoundException;
 
 /**
- * История импорта. Запись создаётся и завершается в ОТДЕЛЬНЫХ транзакциях
- * (REQUIRES_NEW), независимых от транзакции самого импорта: если импорт откатился,
- * запись со статусом FAILED всё равно остаётся в истории.
- * Методы вызываются из другого бина (ImportFacade) — иначе CDI-перехватчик
- * @Transactional не сработал бы (вызов внутри одного бина идёт мимо прокси).
+ * Начало и ошибка импорта сохраняются отдельно. Успех фиксируется вместе с импортированными объектами.
  */
 @ApplicationScoped
 public class ImportHistoryService {
@@ -45,7 +42,7 @@ public class ImportHistoryService {
         return op.getId();
     }
 
-    @Transactional(Transactional.TxType.REQUIRES_NEW)
+    @Transactional(Transactional.TxType.MANDATORY)
     public void succeed(int operationId, int added, int skipped) {
         get(operationId).succeed(added, skipped);
         events.fire(new ChangeEvent(ENTITY, ChangeEvent.Action.UPDATED, operationId));
@@ -53,8 +50,10 @@ public class ImportHistoryService {
 
     @Transactional(Transactional.TxType.REQUIRES_NEW)
     public void fail(int operationId, String message) {
+        ImportOperation operation = get(operationId);
+        if (operation.getStatus() != ImportStatus.IN_PROGRESS) return;
         String m = message == null ? "Неизвестная ошибка" : message;
-        get(operationId).fail(m.length() > MAX_ERROR_LENGTH ? m.substring(0, MAX_ERROR_LENGTH - 1) + "…" : m);
+        operation.fail(m.length() > MAX_ERROR_LENGTH ? m.substring(0, MAX_ERROR_LENGTH - 1) + "…" : m);
         events.fire(new ChangeEvent(ENTITY, ChangeEvent.Action.UPDATED, operationId));
     }
 

@@ -92,25 +92,30 @@ public class CoordinatesService {
         });
     }
 
+    @Transactional(Transactional.TxType.NOT_SUPPORTED)
     public void delete(Integer id, Integer reassignToId) {
-        access.requireAdmin("Удалять координаты");
-        Coordinates c = get(id);
-        long linked = repository.countMarines(id);
-        if (linked > 0) {
-            if (reassignToId == null) {
-                throw new LinkedObjectsException(
-                        "С координатами связано десантников: " + linked + ". Выберите координаты для перепривязки", linked);
+        serializable.execute("CoordinatesService.delete", () -> {
+            access.requireAdmin("Удалять координаты");
+            Coordinates c = get(id);
+            long linked = repository.countMarines(id);
+            if (linked > 0) {
+                if (reassignToId == null) {
+                    throw new LinkedObjectsException(
+                            "С координатами связано десантников: " + linked + ". Выберите координаты для перепривязки", linked);
+                }
+                if (reassignToId.equals(id)) {
+                    throw new BadRequestException("Нельзя перепривязать десантников на удаляемые координаты");
+                }
+                get(reassignToId);
+                uniqueness.requireCoordinatesReassignmentUnique(id, reassignToId);
+                repository.reassignMarines(id, reassignToId);
+                events.fire(new ChangeEvent("spaceMarine", ChangeEvent.Action.UPDATED, null));
             }
-            if (reassignToId.equals(id)) {
-                throw new BadRequestException("Нельзя перепривязать десантников на удаляемые координаты");
-            }
-            get(reassignToId);
-            repository.reassignMarines(id, reassignToId);
-            events.fire(new ChangeEvent("spaceMarine", ChangeEvent.Action.UPDATED, null));
-        }
-        repository.delete(c);
-        repository.flush();
-        events.fire(new ChangeEvent(ENTITY, ChangeEvent.Action.DELETED, id));
+            repository.delete(c);
+            repository.flush();
+            events.fire(new ChangeEvent(ENTITY, ChangeEvent.Action.DELETED, id));
+            return null;
+        });
     }
 
     public Coordinates get(Integer id) {

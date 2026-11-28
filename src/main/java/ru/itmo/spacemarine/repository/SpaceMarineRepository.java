@@ -53,16 +53,14 @@ public class SpaceMarineRepository {
     }
 
     /**
-     * Кандидаты в полные дубли: совпадают все поля, кроме id, creationDate и имени,
-     * а имя — той же длины. Имя без учёта регистра сравнивается уже в Java
+     * Кандидаты в полные дубли: совпадают все поля, кроме id, creationDate и имени. Имя без учёта регистра сравнивается уже в Java
      * (см. UniquenessService.findDuplicate и service.Names).
      * Запрос собирается динамически, потому что сравнение с NULL в SQL
      * пишется как IS NULL (условие «heart_count = NULL» никогда не истинно).
      */
-    public List<SpaceMarine> findDuplicateCandidates(SpaceMarine m, int nameLength, Integer excludeId) {
+    public List<SpaceMarine> findDuplicateCandidates(SpaceMarine m, Integer excludeId) {
         StringBuilder jpql = new StringBuilder(
-                "SELECT m FROM SpaceMarine m WHERE LENGTH(m.name) = :nameLength"
-                        + " AND m.coordinates.id = :coordinatesId AND m.chapter.id = :chapterId"
+                "SELECT m FROM SpaceMarine m WHERE m.coordinates.id = :coordinatesId AND m.chapter.id = :chapterId"
                         + " AND m.health = :health AND m.height = :height");
         jpql.append(m.getHeartCount() == null ? " AND m.heartCount IS NULL" : " AND m.heartCount = :heartCount");
         jpql.append(m.getMeleeWeapon() == null ? " AND m.meleeWeapon IS NULL" : " AND m.meleeWeapon = :meleeWeapon");
@@ -70,7 +68,6 @@ public class SpaceMarineRepository {
         jpql.append(" ORDER BY m.id");
 
         TypedQuery<SpaceMarine> q = em.createQuery(jpql.toString(), SpaceMarine.class)
-                .setParameter("nameLength", nameLength)
                 .setParameter("coordinatesId", m.getCoordinates().getId())
                 .setParameter("chapterId", m.getChapter().getId())
                 .setParameter("health", m.getHealth())
@@ -79,6 +76,16 @@ public class SpaceMarineRepository {
         if (m.getMeleeWeapon() != null) q.setParameter("meleeWeapon", m.getMeleeWeapon());
         if (excludeId != null) q.setParameter("exclude", excludeId);
         return q.getResultList();
+    }
+
+    public List<SpaceMarine> findForChapterReassignment(int fromId, int toId) {
+        return em.createQuery("SELECT m FROM SpaceMarine m WHERE m.chapter.id IN (:from, :to)", SpaceMarine.class)
+                .setParameter("from", fromId).setParameter("to", toId).getResultList();
+    }
+
+    public List<SpaceMarine> findForCoordinatesReassignment(int fromId, int toId) {
+        return em.createQuery("SELECT m FROM SpaceMarine m WHERE m.coordinates.id IN (:from, :to)", SpaceMarine.class)
+                .setParameter("from", fromId).setParameter("to", toId).getResultList();
     }
 
     /** Все десантники вместе с орденом и координатами — для карты. */

@@ -17,6 +17,8 @@ import ru.itmo.spacemarine.service.exception.ImportException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Сценарий импорта целиком. Сам фасад работает ВНЕ транзакции (NOT_SUPPORTED),
@@ -24,8 +26,8 @@ import java.util.Set;
  * <pre>
  *  1. history.start(...)        REQUIRES_NEW  -> запись IN_PROGRESS закоммичена сразу
  *  2. разбор и проверка файла    без транзакции (в БД ничего не пишется)
- *  3. importService.importAll   REQUIRED      -> одна транзакция на все записи: всё или ничего
- *  4. history.succeed / fail    REQUIRES_NEW  -> итог записывается, даже если шаг 3 откатился
+ *  3. importService.importAll   SERIALIZABLE  -> объекты и статус SUCCESS фиксируются вместе
+ *  4. history.fail              REQUIRES_NEW  -> ошибка сохраняется после отката
  * </pre>
  * Если бы история писалась в транзакции импорта, при ошибке она откатилась бы вместе
  * с ним, и в истории не осталось бы неуспешных операций.
@@ -33,6 +35,8 @@ import java.util.Set;
 @ApplicationScoped
 @Transactional(Transactional.TxType.NOT_SUPPORTED)
 public class ImportFacade {
+
+    private static final Logger LOG = Logger.getLogger(ImportFacade.class.getName());
 
     @Inject
     private AccessPolicy access;
@@ -49,12 +53,15 @@ public class ImportFacade {
         try {
             List<SpaceMarineRequest> records = ImportParser.parse(content);
             validate(records);
-            ImportService.Result result = importService.importAll(records);
-            history.succeed(operationId, result.added(), result.skipped().size());
+            ImportService.Result result = importService.importAll(operationId, records);
             return new ImportResultDto(operationId, result.added(), result.skipped());
         } catch (RuntimeException e) {
             ErrorDto error = ErrorMapping.describe(e);
-            history.fail(operationId, summary(error));
+            try {
+                history.fail(operationId, summary(error));
+            } catch (RuntimeException historyError) {
+                LOG.log(Level.WARNING, "Не удалось записать ошибку импорта " + operationId, historyError);
+            }
             throw new ImportException(error.status, "Импорт номер " + operationId + ": " + error.message, error.details);
         }
     }

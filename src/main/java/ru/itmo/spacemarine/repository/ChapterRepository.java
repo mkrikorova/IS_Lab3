@@ -51,15 +51,17 @@ public class ChapterRepository {
         em.remove(em.contains(chapter) ? chapter : em.merge(chapter));
     }
 
-    /**
-     * Кандидаты для проверки уникальности названия: ордены с названием той же длины.
-     * Окончательное сравнение без учёта регистра делается в Java (см. service.Names).
-     */
-    public List<Chapter> findByNameLength(int length) {
-        return em.createQuery("SELECT c FROM Chapter c WHERE LENGTH(c.name) = :len ORDER BY c.id", Chapter.class)
-                .setParameter("len", length)
-                .getResultList();
+    public List<ChapterName> findNameCandidates(Integer excludeId) {
+        var query = excludeId == null
+                ? em.createQuery("SELECT c.id, c.name FROM Chapter c ORDER BY c.id", Object[].class)
+                : em.createQuery("SELECT c.id, c.name FROM Chapter c WHERE c.id <> :id ORDER BY c.id", Object[].class)
+                        .setParameter("id", excludeId);
+        return query.getResultList().stream()
+                .map(row -> new ChapterName((Integer) row[0], (String) row[1]))
+                .toList();
     }
+
+    public record ChapterName(int id, String name) {}
 
     /** Сколько десантников ссылается на орден. */
     public long countMarines(Integer chapterId) {

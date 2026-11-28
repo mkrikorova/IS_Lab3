@@ -23,9 +23,4 @@ public final class Names {
         String n = normalize(s);
         return n == null ? null : n.toLowerCase(Locale.ROOT);
     }
-
-    /** Длина в символах (code points) — так же считает length() в PostgreSQL. */
-    public static int length(String s) {
-        return s.codePointCount(0, s.length());
-    }
 }

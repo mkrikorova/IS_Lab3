@@ -35,7 +35,7 @@ import java.util.logging.Logger;
 public class SerializableExecutor {
 
     private static final Logger LOG = Logger.getLogger(SerializableExecutor.class.getName());
-    static final int MAX_ATTEMPTS = 8;
+    static final int MAX_ATTEMPTS = 16;
 
     @Inject
     private SerializableTxRunner runner;
@@ -44,7 +44,8 @@ public class SerializableExecutor {
 
     public <T> T execute(String operation, Supplier<T> work) {
         if (isolation.inTransaction()) {
-            // вызвали изнутри уже идущей транзакции — работаем в ней, повторять будет внешний уровень
+            // Вложенная работа должна выполняться при той же изоляции.
+            isolation.ensureSerializable();
             return work.get();
         }
         for (int attempt = 1; ; attempt++) {

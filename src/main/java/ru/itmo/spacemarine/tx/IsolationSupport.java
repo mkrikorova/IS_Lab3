@@ -42,51 +42,23 @@ public class IsolationSupport {
         registry.putResource(SERIALIZABLE_KEY, Boolean.TRUE);
     }
 
-    /**
-     * Транзакцию отменили из-за параллельной транзакции, и её можно безопасно повторить:
-     * <ul>
-     *   <li>SQLSTATE 40001 serialization_failure («could not serialize access …»), 40P01 deadlock_detected —
-     *       если конфликт обнаружен на операторе;</li>
-     *   <li>25001 / 25P02 — соединение досталось в незавершённом состоянии после сбоя фиксации
-     *       предыдущей транзакции (найдено по логу Payara после прогона JMeter);</li>
-     *   <li>сбой фиксации (RollbackException / TransactionalException / SystemException) —
-     *       PostgreSQL может обнаружить конфликт сериализации только в момент COMMIT, а менеджер
-     *       транзакций сообщает об этом своим исключением, не всегда сохраняя SQLException внутри.</li>
-     * </ul>
-     * Не повторяем: конфликт версии (OptimisticLock — клиент работал с устаревшими данными, ему 409)
-     * и прикладные исключения (их TransactionalInterceptor пробрасывает как есть).
-     */
+    /** Повторяем только подтверждённый PostgreSQL откат из-за конкуренции. */
     public static boolean isRetryable(Throwable e) {
-        boolean commitFailure = false;
         for (Throwable t = e; t != null; t = next(t)) {
-            String name = t.getClass().getSimpleName();
-            if (name.contains("OptimisticLock")) {
-                return false;
-            }
             if (t instanceof SQLException sql) {
-                String state = sql.getSQLState();
-                if ("40001".equals(state) || "40P01".equals(state)) {
-                    return true;
-                }
-                // 25001 «SET TRANSACTION ISOLATION LEVEL must be called before any query»,
-                // 25P02 «current transaction is aborted»: попытка получила соединение, оставшееся
-                // в незавершённом состоянии после конфликта, обнаруженного при COMMIT
-                // (в логе Payara перед этим RAR5031 … could not serialize access … during commit attempt).
-                // Наша попытка к этому моменту ничего не сделала — новая транзакция безопасна.
-                if ("25001".equals(state) || "25P02".equals(state)) {
-                    return true;
+                for (SQLException cause = sql; cause != null; cause = cause.getNextException()) {
+                    if ("40001".equals(cause.getSQLState()) || "40P01".equals(cause.getSQLState())) {
+                        return true;
+                    }
                 }
             }
-            String msg = t.getMessage();
-            if (msg != null && (msg.contains("could not serialize access") || msg.contains("deadlock detected"))) {
+            String message = t.getMessage();
+            if (message != null && (message.contains("could not serialize access")
+                    || message.contains("deadlock detected"))) {
                 return true;
             }
-            if (name.equals("RollbackException") || name.equals("TransactionalException")
-                    || name.equals("SystemException") || name.equals("HeuristicRollbackException")) {
-                commitFailure = true;
-            }
         }
-        return commitFailure;
+        return false;
     }
 
     /** Цепочка классов исключения для журнала: «TransactionalException ← RollbackException ← PSQLException». */
