@@ -17,11 +17,11 @@
         <class>ru.itmo.spacemarine.model.ZonedDateTimeConverter</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
 
-        <!-- функции БД меняют данные в обход EclipseLink, поэтому общий кэш выключен -->
-        <shared-cache-mode>NONE</shared-cache-mode>
+        <shared-cache-mode>ENABLE_SELECTIVE</shared-cache-mode>
         <validation-mode>CALLBACK</validation-mode>
 
         <properties>
+            <property name="eclipselink.session.customizer" value="ru.itmo.spacemarine.cache.L2Configuration"/>
             <property name="eclipselink.target-database" value="PostgreSQL"/>
             <!-- таблицы создаёт schema.sql, EclipseLink их не трогает -->
             <property name="jakarta.persistence.schema-generation.database.action" value="none"/>

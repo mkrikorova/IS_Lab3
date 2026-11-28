@@ -5,6 +5,7 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 
 @Entity
+@Cacheable
 @Table(name = "coordinates")
 public class Coordinates {
 

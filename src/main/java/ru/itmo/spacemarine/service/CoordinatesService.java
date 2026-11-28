@@ -4,6 +4,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import ru.itmo.spacemarine.cache.LogL2Statistics;
 import ru.itmo.spacemarine.dto.CoordinatesDto;
 import ru.itmo.spacemarine.dto.DtoMapper;
 import ru.itmo.spacemarine.model.Coordinates;
@@ -45,6 +46,7 @@ public class CoordinatesService {
         return repository.findAll().stream().map(DtoMapper::toDto).toList();
     }
 
+    @LogL2Statistics
     public CoordinatesDto findById(Integer id) {
         return DtoMapper.toDto(get(id));
     }
