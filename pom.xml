@@ -24,7 +24,12 @@
             <version>10.0.0</version>
             <scope>provided</scope>
         </dependency>
-        <!-- драйвер кладём в war, чтобы Payara Micro видел его без addlibs -->
+        <!-- Пул и PostgreSQL-драйвер входят в WAR для развёртывания без addlibs. -->
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>druid</artifactId>
+            <version>1.2.27</version>
+        </dependency>
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>

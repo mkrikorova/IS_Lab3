@@ -6,7 +6,7 @@ import java.util.List;
 public class ErrorDto {
     public int status;
     public String message;
-    /** Ошибки по полям: "health: health должно быть больше 0" */
+
     public List<String> details;
 
     public ErrorDto() {

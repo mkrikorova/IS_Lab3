@@ -4,35 +4,84 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="62d81ad6-50a3-40c5-9439-deb193888610" name="Changes" comment="" />
+    <list default="true" id="18527b45-8825-4bff-a600-28f6e30ceafe" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/.idea/encodings.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/scripts/helios/run.sh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/examples/import/README.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/jmeter/README.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/jmeter/spacemarine-lr2.jmx" beforeDir="false" afterPath="$PROJECT_DIR$/jmeter/spacemarine-lr2.jmx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/config/DataSourceConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/config/DataSourceConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/dto/ErrorDto.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/dto/ErrorDto.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/dto/ImportResultDto.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/dto/ImportResultDto.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/security/CurrentUser.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/security/CurrentUser.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/service/ChapterService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/service/ChapterService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/tx/IsolationSupport.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/tx/IsolationSupport.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/tx/SerializableExecutor.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/tx/SerializableExecutor.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/tx/SerializableTxRunner.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/tx/SerializableTxRunner.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/META-INF/persistence.xml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/META-INF/persistence.xml" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
-  <component name="ProjectColorInfo"><![CDATA[{
-  "associatedIndex": 5
-}]]></component>
-  <component name="ProjectId" id="3KpEUUhygSZdaBCe8w9w2ILfpTd" />
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="MarkdownSettingsMigration">
+    <option name="stateVersion" value="1" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 6
+}</component>
+  <component name="ProjectId" id="3LYqZcpHy9gYdwjQjxYZTM8CYOY" />
+  <component name="ProjectLevelVcsManager">
+    <ConfirmationsSetting value="2" id="Add" />
+  </component>
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
   <component name="PropertiesComponent"><![CDATA[{
   "keyToString": {
+    "ASKED_ADD_EXTERNAL_FILES": "true",
     "RunOnceActivity.OpenProjectViewOnStart": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true"
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "git-widget-placeholder": "main",
+    "settings.editor.selected.configurable": "preferences.lookFeel"
   }
 }]]></component>
+  <component name="RecentsManager">
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/frontend" />
+      <recent name="$PROJECT_DIR$" />
+    </key>
+  </component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
-      <changelist id="62d81ad6-50a3-40c5-9439-deb193888610" name="Changes" comment="" />
-      <created>1792246125973</created>
+      <changelist id="18527b45-8825-4bff-a600-28f6e30ceafe" name="Changes" comment="" />
+      <created>1793641407178</created>
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
-      <updated>1792246125973</updated>
+      <updated>1793641407178</updated>
     </task>
     <servers />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
   </component>
 </project>

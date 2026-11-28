@@ -5,7 +5,7 @@
              version="3.0">
     <persistence-unit name="spacemarinePU" transaction-type="JTA">
         <provider>org.eclipse.persistence.jpa.PersistenceProvider</provider>
-        <!-- JNDI-имя из config/DataSourceConfig (или ваше существующее) -->
+        <!-- JTA-ресурс с пулом Druid из config/DataSourceConfig. -->
         <jta-data-source>java:app/jdbc/studs</jta-data-source>
 
         <class>ru.itmo.spacemarine.model.AppUser</class>

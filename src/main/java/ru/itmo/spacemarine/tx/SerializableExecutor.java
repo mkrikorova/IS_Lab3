@@ -16,20 +16,11 @@ import java.util.logging.Logger;
  * «таких строк ещё нет» (ограничения уникальности): создание/изменение ордена,
  * координат, десантника, спецоперация «создать орден», импорт.
  *
- * Схема:
- * <pre>
- *   сервис (вне транзакции, @Transactional NOT_SUPPORTED)
- *     └─ executor.execute(work)          цикл повторов — снаружи транзакции
- *          └─ runner.run(work)           REQUIRES_NEW: begin
- *               ├─ SET TRANSACTION ISOLATION LEVEL SERIALIZABLE
- *               ├─ work: проверки уникальности + INSERT/UPDATE
- *               └─ commit  (здесь PostgreSQL тоже может обнаружить конфликт)
- * </pre>
  * Повтор обязателен: SERIALIZABLE не ставит транзакции в очередь, а отменяет одну из
  * конфликтующих. Отменённая транзакция ничего не записала, поэтому её безопасно выполнить
  * заново — при повторе она видит данные конкурента и, например, отвечает 409 «уже существует».
  *
- * Каждая попытка вызывается через прокси runner'а — это новая транзакция со всеми перехватчиками.
+ * Каждая попытка вызывается через прокси runner — это новая транзакция со всеми перехватчиками.
  */
 @ApplicationScoped
 public class SerializableExecutor {
@@ -56,11 +47,11 @@ public class SerializableExecutor {
                     throw e; // бизнес-ошибка (409, 403, 400…) — не повторяем
                 }
                 if (attempt >= MAX_ATTEMPTS) {
-                    LOG.log(Level.WARNING, operation + ": конфликт сериализации не разрешился за "
+                    LOG.log(Level.WARNING, operation + ": исчерпаны повторы транзакции за "
                             + MAX_ATTEMPTS + " попыток", e);
                     throw e;
                 }
-                LOG.info(operation + ": конфликт сериализации (" + IsolationSupport.describe(e) + "), повтор "
+                LOG.info(operation + ": сбой транзакции (" + IsolationSupport.describe(e) + "), повтор "
                         + (attempt + 1) + " из " + MAX_ATTEMPTS);
                 pause(attempt);
             }

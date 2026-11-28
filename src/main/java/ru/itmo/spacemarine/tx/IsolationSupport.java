@@ -42,9 +42,10 @@ public class IsolationSupport {
         registry.putResource(SERIALIZABLE_KEY, Boolean.TRUE);
     }
 
-    /** Повторяем только подтверждённый PostgreSQL откат из-за конкуренции. */
+    /** Повторяем подтверждённый откат из-за конкуренции или сбой до начала работы. */
     public static boolean isRetryable(Throwable e) {
         for (Throwable t = e; t != null; t = next(t)) {
+            if (t instanceof RetryableStartupException) return true;
             if (t instanceof SQLException sql) {
                 for (SQLException cause = sql; cause != null; cause = cause.getNextException()) {
                     if ("40001".equals(cause.getSQLState()) || "40P01".equals(cause.getSQLState())) {
@@ -59,6 +60,25 @@ public class IsolationSupport {
             }
         }
         return false;
+    }
+
+    static boolean isUnusableTransaction(Throwable error) {
+        for (Throwable t = error; t != null; t = next(t)) {
+            if (t instanceof SQLException sql) {
+                for (SQLException cause = sql; cause != null; cause = cause.getNextException()) {
+                    if ("25001".equals(cause.getSQLState()) || "25P02".equals(cause.getSQLState())) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    static final class RetryableStartupException extends RuntimeException {
+        RetryableStartupException(RuntimeException cause) {
+            super(cause);
+        }
     }
 
     /** Цепочка классов исключения для журнала: «TransactionalException ← RollbackException ← PSQLException». */

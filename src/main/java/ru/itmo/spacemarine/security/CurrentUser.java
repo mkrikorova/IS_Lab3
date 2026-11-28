@@ -34,7 +34,6 @@ public class CurrentUser {
         return Optional.ofNullable(user);
     }
 
-    /** Токен из заголовка или null. */
     public String token() {
         String header = request.getHeader("Authorization");
         if (header == null || !header.regionMatches(true, 0, BEARER, 0, BEARER.length())) {

@@ -61,16 +61,6 @@ public class ChapterService {
         });
     }
 
-    /**
-     * Орден, заданный полями внутри десантника (форма с «новым орденом», импорт): find-or-create.
-     * <ul>
-     *   <li>ордена с таким названием нет — создаётся, командующий — текущий пользователь;</li>
-     *   <li>есть свой (ADMIN — любой) с той же численностью — используется он;</li>
-     *   <li>есть, но с другой численностью — 409: данные противоречат существующему ордену;</li>
-     *   <li>есть, но чужой — 409: записать десантника в чужой орден нельзя.</li>
-     * </ul>
-     * fieldPrefix — префикс полей формы для сообщения ("chapter."), null — без привязки к полю.
-     */
     public Chapter findOrCreate(ChapterDto dto, String fieldPrefix) {
         UserPrincipal user = access.requireUser();
         Optional<Chapter> found = uniqueness.findChapterByName(dto.name, null);
@@ -79,12 +69,12 @@ public class ChapterService {
         }
         Chapter c = found.get();
         if (!access.canManage(c)) {
-            throw new ConflictException("Орден «" + c.getName() + "» уже существует и принадлежит командующему "
+            throw new ConflictException("Орден " + c.getName() + " уже существует и принадлежит командующему "
                     + c.getOwner().getLogin() + ". Записать десантника в чужой орден нельзя",
                     field(fieldPrefix, "name"));
         }
         if (c.getMarinesCount() != dto.marinesCount) {
-            throw new ConflictException("Орден «" + c.getName() + "» уже есть, его численность " + c.getMarinesCount()
+            throw new ConflictException("Орден " + c.getName() + " уже есть, его численность " + c.getMarinesCount()
                     + ", а указано " + dto.marinesCount + ". Укажите ту же численность или выберите орден из списка",
                     field(fieldPrefix, "marinesCount"));
         }

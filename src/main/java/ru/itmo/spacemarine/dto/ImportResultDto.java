@@ -8,7 +8,6 @@ public class ImportResultDto {
     public String status = "SUCCESS";
     public int added;
     public int skipped;
-    /** «Запись 4: у вас уже есть такой десантник — номер 12 «Titus»» */
     public List<String> skippedDetails;
 
     public ImportResultDto() {

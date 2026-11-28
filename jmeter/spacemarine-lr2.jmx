@@ -39,6 +39,7 @@
           </elementProp>
         </collectionProp>
       </elementProp>
+      <boolProp name="TestPlan.functional_mode">false</boolProp>
     </TestPlan>
     <hashTree>
       <ConfigTestElement guiclass="HttpDefaultsGui" testclass="ConfigTestElement" testname="HTTP Request Defaults">
@@ -2046,27 +2047,35 @@ if (total != 1) {
           <stringProp name="cacheKey">true</stringProp>
           <stringProp name="script">// итог по кодам ответов, собранным группами 2–8
 def codes = { k -&gt; (props.get(k) ?: []) }
-def count = { k, c -&gt; codes(k).count { it == c } }
+def expectedUsers = (props.getProperty(&apos;users&apos;, &apos;10&apos;)) as int
 def lines = []
 def errors = []
 
-lines &lt;&lt; (&apos;2. Два обновления: &apos; + codes(&apos;TG2_CODES&apos;))
-if (count(&apos;TG2_CODES&apos;, &apos;200&apos;) != 1) errors &lt;&lt; (&apos;2. Потерянное обновление: оба администратора получили 200 &apos;
-        + codes(&apos;TG2_CODES&apos;) + &apos; — изменения одного перезаписаны другим без предупреждения&apos;)
+def updates = codes(&apos;TG2_CODES&apos;)
+lines &lt;&lt; (&apos;2. Два обновления: &apos; + updates)
+if (updates.sort(false) != [&apos;200&apos;, &apos;409&apos;])
+    errors &lt;&lt; &apos;2. Ожидались ровно одно успешное обновление и один конфликт версии.&apos;
 
-lines &lt;&lt; (&apos;3. Изменение &apos; + codes(&apos;TG3_PUT_CODES&apos;) + &apos;, удаление &apos; + codes(&apos;TG3_DEL_CODES&apos;))
-if (codes(&apos;TG3_PUT_CODES&apos;).any { it.startsWith(&apos;5&apos;) } || codes(&apos;TG3_DEL_CODES&apos;).any { it.startsWith(&apos;5&apos;) })
-    errors &lt;&lt; &apos;3. Ошибка сервера 5xx при одновременном изменении и удалении&apos;
+def put = codes(&apos;TG3_PUT_CODES&apos;)
+def delete = codes(&apos;TG3_DEL_CODES&apos;)
+lines &lt;&lt; (&apos;3. Изменение &apos; + put + &apos;, удаление &apos; + delete)
+def validUpdateDelete = [[&apos;200&apos;, &apos;409&apos;], [&apos;404&apos;, &apos;204&apos;], [&apos;409&apos;, &apos;204&apos;], [&apos;200&apos;, &apos;204&apos;]]
+if (put.size() != 1 || delete.size() != 1 || !validUpdateDelete.contains([put[0], delete[0]]))
+    errors &lt;&lt; &apos;3. Неожиданный результат одновременного изменения и удаления.&apos;
 
 [[&apos;TG4_CODES&apos;, &apos;4. Гонка орденов&apos;], [&apos;TG5_CODES&apos;, &apos;5. Гонка координат&apos;],
  [&apos;TG6_CODES&apos;, &apos;6. Гонка импорта&apos;], [&apos;TG8_CODES&apos;, &apos;8. Гонка дубля&apos;]].each { p -&gt;
-    def ok = count(p[0], &apos;201&apos;)
-    lines &lt;&lt; (p[1] + &apos;: 201 × &apos; + ok + &apos;, все коды &apos; + codes(p[0]).countBy { it })
-    if (ok != 1) errors &lt;&lt; (p[1] + &apos;: успешных ответов &apos; + ok + &apos;, ожидался ровно 1&apos;)
+    def observed = codes(p[0]).countBy { it }
+    def ok = observed[&apos;201&apos;] ?: 0
+    lines &lt;&lt; (p[1] + &apos;: 201 × &apos; + ok + &apos;, все коды &apos; + observed)
+    if (ok != 1 || (observed[&apos;409&apos;] ?: 0) != expectedUsers - 1 || codes(p[0]).size() != expectedUsers)
+        errors &lt;&lt; (p[1] + &apos;: ожидались один 201 и &apos; + (expectedUsers - 1) + &apos; ответов 409, получено &apos; + observed)
 }
-lines &lt;&lt; (&apos;7. Импорт из двух окон: коды &apos; + codes(&apos;TG7_CODES&apos;) + &apos;, добавлено &apos; + (props.get(&apos;TG7_ADDED&apos;) ?: []))
-def added = (props.get(&apos;TG7_ADDED&apos;) ?: []).sum() ?: 0
-if (added != 3) errors &lt;&lt; (&apos;7. Импорт из двух окон: всего добавлено &apos; + added + &apos;, ожидалось 3&apos;)
+def twinCodes = codes(&apos;TG7_CODES&apos;)
+def added = props.get(&apos;TG7_ADDED&apos;) ?: []
+lines &lt;&lt; (&apos;7. Импорт из двух окон: коды &apos; + twinCodes + &apos;, добавлено &apos; + added)
+if (twinCodes != [&apos;201&apos;, &apos;201&apos;] || added.sort(false) != [0, 3])
+    errors &lt;&lt; &apos;7. Ожидались два ответа 201 и 0/3 добавленных записей в любом порядке.&apos;
 
 def text = lines.join(&apos;\n&apos;) + (errors ? &apos;\n\nНАРУШЕНИЯ:\n&apos; + errors.join(&apos;\n&apos;) : &apos;\n\nНарушений нет&apos;)
 log.info(text)
@@ -2080,7 +2089,7 @@ return text</stringProp>
         </JSR223Sampler>
         <hashTree/>
       </hashTree>
-      <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="View Results Tree">
+      <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="View Results Tree" enabled="true">
         <boolProp name="ResultCollector.error_logging">false</boolProp>
         <objProp>
           <name>saveConfig</name>

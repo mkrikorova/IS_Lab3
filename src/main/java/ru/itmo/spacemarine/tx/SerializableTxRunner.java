@@ -19,7 +19,16 @@ public class SerializableTxRunner {
 
     @Transactional(Transactional.TxType.REQUIRES_NEW)
     public <T> T run(Supplier<T> work) {
-        isolation.ensureSerializable(); // первый оператор транзакции
+        try {
+            isolation.ensureSerializable();
+        } catch (RuntimeException e) {
+            // Пул мог выдать соединение с незавершённой транзакцией.
+            // Новая попытка безопасна: прикладная работа ещё не началась.
+            if (IsolationSupport.isUnusableTransaction(e)) {
+                throw new IsolationSupport.RetryableStartupException(e);
+            }
+            throw e;
+        }
         return work.get();
     }
 }
