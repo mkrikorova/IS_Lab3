@@ -34,7 +34,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request(method, path, body) {
+async function request(method, path, body, download = false) {
   const headers = {};
   const isForm = body instanceof FormData; // файл: Content-Type с boundary поставит браузер
   if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
@@ -53,6 +53,7 @@ async function request(method, path, body) {
   // токен истёк или сессию закрыли — считаем, что пользователь вышел
   if (res.status === 401 && token) clearAuth();
   if (res.status === 204) return null;
+  if (res.ok && download) return res.blob();
   const text = await res.text();
   let data = null;
   try {
@@ -89,6 +90,7 @@ export const api = {
       return request('POST', 'imports/upload', form);
     },
     page: (params) => request('GET', 'imports' + query(params)),
+    download: (id) => request('GET', `imports/${id}/file`, undefined, true),
   },
   marines: {
     page: (params) => request('GET', 'space-marines' + query(params)),

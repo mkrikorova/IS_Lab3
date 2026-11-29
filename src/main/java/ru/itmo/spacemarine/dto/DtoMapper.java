@@ -1,11 +1,10 @@
 package ru.itmo.spacemarine.dto;
 
-import ru.itmo.spacemarine.model.AppUser;
 import ru.itmo.spacemarine.model.Chapter;
 import ru.itmo.spacemarine.model.Coordinates;
 import ru.itmo.spacemarine.model.SpaceMarine;
 
-/** Преобразования entity <-> dto. Entity наружу не отдаём. */
+/** Преобразует сущности в DTO для API. */
 public final class DtoMapper {
 
     private DtoMapper() {
@@ -48,13 +47,5 @@ public final class DtoMapper {
         d.meleeWeapon = m.getMeleeWeapon();
         d.version = m.getVersion();
         return d;
-    }
-
-    public static Chapter toEntity(ChapterDto d, AppUser owner) {
-        return new Chapter(d.name, d.marinesCount, owner);
-    }
-
-    public static Coordinates toEntity(CoordinatesDto d) {
-        return new Coordinates(d.x, d.y);
     }
 }

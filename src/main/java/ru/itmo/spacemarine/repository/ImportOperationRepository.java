@@ -3,9 +3,11 @@ package ru.itmo.spacemarine.repository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.TypedQuery;
 import ru.itmo.spacemarine.model.ImportOperation;
 
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,6 +25,23 @@ public class ImportOperationRepository {
 
     public Optional<ImportOperation> findById(int id) {
         return Optional.ofNullable(em.find(ImportOperation.class, id));
+    }
+
+    public Optional<ImportOperation> lock(int id) {
+        return Optional.ofNullable(em.find(ImportOperation.class, id, LockModeType.PESSIMISTIC_WRITE));
+    }
+
+    public List<Integer> recoveryCandidates(ZonedDateTime cutoff) {
+        return em.createQuery("""
+                SELECT o.id FROM ImportOperation o WHERE o.objectKey IS NOT NULL AND
+                ((o.status = ru.itmo.spacemarine.model.ImportStatus.IN_PROGRESS AND o.startedAt < :cutoff)
+                OR (o.status = ru.itmo.spacemarine.model.ImportStatus.FAILED AND o.finishedAt < :cutoff))
+                ORDER BY o.id
+                """, Integer.class).setParameter("cutoff", cutoff).setMaxResults(20).getResultList();
+    }
+
+    public void flush() {
+        em.flush();
     }
 
     /** userId == null — все операции (для администратора). Новые сверху. */

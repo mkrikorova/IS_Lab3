@@ -163,7 +163,7 @@ public class SpaceMarineService {
             access.requireAssignTo(existing);
             return existing;
         }
-        return chapterService.findOrCreate(req.chapter, "chapter.");
+        return chapterService.findOrCreate(req.chapter);
     }
 
     /** Ограничение уникальности №3: полный дубль десантника. */

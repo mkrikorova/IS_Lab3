@@ -25,6 +25,9 @@ public class ImportOperation {
     @Column(name = "file_name", length = 255)
     private String fileName;
 
+    @Column(name = "object_key", length = 100, updatable = true)
+    private String objectKey;
+
     /** Только для SUCCESS. */
     @Column(name = "added_count")
     private Integer addedCount;
@@ -46,9 +49,10 @@ public class ImportOperation {
     public ImportOperation() {
     }
 
-    public ImportOperation(AppUser user, String fileName) {
+    public ImportOperation(AppUser user, String fileName, String objectKey) {
         this.user = user;
         this.fileName = fileName;
+        this.objectKey = objectKey;
         this.startedAt = ZonedDateTime.now();
     }
 
@@ -70,6 +74,8 @@ public class ImportOperation {
     public Integer getId() { return id; }
     public AppUser getUser() { return user; }
     public ImportStatus getStatus() { return status; }
+    public String getObjectKey() { return objectKey; }
+    public void clearObjectKey() { objectKey = null; }
     public String getFileName() { return fileName; }
     public Integer getAddedCount() { return addedCount; }
     public Integer getSkippedCount() { return skippedCount; }

@@ -1,0 +1,8 @@
+[
+  {
+    "name": "Catherine",
+    "coordinates": { "x": 30, "y": 11 },
+    "chapter": { "name": "Black_Sun", "marinesCount": 12 },
+    "health": 100, "heartCount": 3, "height": 170, "meleeWeapon": "POWER_SWORD"
+  }
+]

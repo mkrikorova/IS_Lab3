@@ -6,6 +6,7 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import ru.itmo.spacemarine.dto.SpaceMarineRequest;
 import ru.itmo.spacemarine.model.SpaceMarine;
+import ru.itmo.spacemarine.model.ImportOperation;
 import ru.itmo.spacemarine.service.ImportHistoryService;
 import ru.itmo.spacemarine.service.SpaceMarineService;
 import ru.itmo.spacemarine.service.event.ChangeEvent;
@@ -25,7 +26,6 @@ import java.util.List;
  * Откат происходит автоматически: @Transactional откатывает транзакцию при RuntimeException.
  */
 @ApplicationScoped
-@Transactional(Transactional.TxType.REQUIRED)
 public class ImportService {
 
     @Inject
@@ -41,6 +41,7 @@ public class ImportService {
     @Transactional(Transactional.TxType.NOT_SUPPORTED) // транзакцию SERIALIZABLE открывает executor
     public Result importAll(int operationId, List<SpaceMarineRequest> records) {
         return serializable.execute("ImportService.importAll", () -> {
+            ImportOperation operation = history.lockInProgress(operationId);
             int added = 0;
             List<String> skipped = new ArrayList<>();
             for (int i = 0; i < records.size(); i++) {
@@ -62,7 +63,10 @@ public class ImportService {
                     skipped.add(rec + ": такой десантник уже есть — номер " + d.getId() + " «" + d.getName() + "», пропущена");
                 }
             }
-            history.succeed(operationId, added, skipped.size());
+            if (Boolean.parseBoolean(System.getenv("IMPORT_FAIL_AFTER_UPLOAD"))) {
+                throw new IllegalStateException("Проверка отката после загрузки в S3");
+            }
+            history.succeed(operation, added, skipped.size());
             if (added > 0) {
                 // одно уведомление на весь импорт; уйдёт клиентам только после коммита
                 events.fire(new ChangeEvent("spaceMarine", ChangeEvent.Action.CREATED, null));

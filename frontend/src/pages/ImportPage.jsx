@@ -30,9 +30,13 @@ const STATUS = {
 
 function downloadSample() {
   const blob = new Blob([JSON.stringify(SAMPLE, null, 2) + '\n'], { type: 'application/json' });
+  saveFile(blob, 'spacemarine-import-example.json');
+}
+
+function saveFile(blob, name) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'spacemarine-import-example.json';
+  a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
@@ -163,6 +167,15 @@ function History({ admin }) {
     api.imports.page({ page, size }).then((d) => { setData(d); setError(null); }).catch((e) => setError(e.message));
   }, [page, size]);
 
+  async function download(operation) {
+    try {
+      const blob = await api.imports.download(operation.id);
+      saveFile(blob, operation.fileName || `import-${operation.id}.json`);
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+
   useEffect(load, [load]);
   useChanges((m) => (m.entity === 'import' || m.action === 'RECONNECT' ? load() : null));
 
@@ -199,7 +212,11 @@ function History({ admin }) {
                 <td>{o.userLogin}</td>
                 <td className="num">{o.status === 'SUCCESS' ? o.addedCount : '—'}</td>
                 <td className="num">{o.status === 'SUCCESS' ? o.skippedCount : '—'}</td>
-                <td className="file-cell" title={o.fileName || ''}>{o.fileName || '—'}</td>
+                <td className="file-cell" title={o.fileName || ''}>
+                  {o.fileAvailable
+                    ? <button className="btn btn-sm" onClick={() => download(o)}>{o.fileName || 'Скачать файл'}</button>
+                    : o.fileName || '—'}
+                </td>
                 <td className="nowrap">{formatDate(o.startedAt)}</td>
                 <td className="nowrap">{o.finishedAt ? formatDate(o.finishedAt) : '—'}</td>
                 <td className="error-cell" title={o.errorMessage || ''}>{o.errorMessage || ''}</td>

@@ -11,6 +11,7 @@ public class ImportOperationDto {
     public Integer userId;
     public String userLogin;
     public String fileName;
+    public boolean fileAvailable;
     /** Число добавленных объектов — только для успешно завершённых операций. */
     public Integer addedCount;
     public Integer skippedCount;

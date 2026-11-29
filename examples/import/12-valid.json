@@ -1,0 +1,8 @@
+[
+  {
+    "name": "Edmund",
+    "coordinates": { "x": 11, "y": 30 },
+    "chapter": { "name": "Black_Sun", "marinesCount": 12 },
+    "health": 50, "heartCount": 1, "height": 180
+  }
+]

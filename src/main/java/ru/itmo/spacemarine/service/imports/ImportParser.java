@@ -211,7 +211,7 @@ public final class ImportParser {
         }
         BigDecimal n = ((JsonNumber) v).bigDecimalValue();
         if (n.signum() != 0 && n.stripTrailingZeros().scale() > 0) {
-            errors.add(rec + ": " + label + " — ожидается целое число, получено " + n.toPlainString());
+            errors.add(rec + ": " + label + " — ожидается целое число");
             return null;
         }
         return n;
@@ -225,7 +225,7 @@ public final class ImportParser {
             return null;
         }
         double d = ((JsonNumber) v).doubleValue();
-        if (Double.isInfinite(d) || Double.isNaN(d)) {
+        if (!Double.isFinite(d)) {
             errors.add(rec + ": " + label + " — число вне допустимого диапазона");
             return null;
         }

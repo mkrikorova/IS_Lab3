@@ -36,3 +36,8 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+./helios-lr3-20261129-181953.jtl
+./helios-lr3-20261129-181953.log
+
+scripts/helios/run.sh

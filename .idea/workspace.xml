@@ -4,14 +4,36 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="18527b45-8825-4bff-a600-28f6e30ceafe" name="Changes" comment="подключен Druid">
+    <list default="true" id="18527b45-8825-4bff-a600-28f6e30ceafe" name="Changes" comment="L2 JPA Cache">
+      <change afterPath="$PROJECT_DIR$/examples/import/11-valid.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/examples/import/12-valid.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/examples/import/13-valid.json" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/storage/ImportObjectStore.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/storage/ImportRecovery.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/api.js" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/api.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/pages/ImportPage.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/pages/ImportPage.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/jmeter/spacemarine-lr2.jmx" beforeDir="false" afterPath="$PROJECT_DIR$/jmeter/spacemarine-lr2.jmx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/scripts/helios/run.sh" beforeDir="false" afterPath="$PROJECT_DIR$/scripts/helios/run.sh" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/model/Coordinates.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/model/Coordinates.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/service/CoordinatesService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/service/CoordinatesService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/scripts/helios/run.sh" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/config/DataSourceConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/config/DataSourceConfig.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/controller/ImportController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/controller/ImportController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/dto/DtoMapper.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/dto/DtoMapper.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/dto/ImportOperationDto.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/dto/ImportOperationDto.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/model/ImportOperation.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/model/ImportOperation.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/repository/ImportOperationRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/repository/ImportOperationRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/service/ChapterService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/service/ChapterService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/service/ImportHistoryService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/service/ImportHistoryService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/service/SpaceMarineService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/service/SpaceMarineService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/service/imports/ImportFacade.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/service/imports/ImportFacade.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/service/imports/ImportParser.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/service/imports/ImportParser.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/service/imports/ImportService.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/service/imports/ImportService.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/resources/META-INF/persistence.xml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/META-INF/persistence.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/resources/schema.sql" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/schema.sql" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/webapp/app/assets/index-CQn3nbr1.js" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/webapp/app/assets/index-DcmszGpk.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/webapp/app/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/webapp/app/index.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -47,9 +69,27 @@
 }]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/examples/import/check" />
+      <recent name="$PROJECT_DIR$/examples/import" />
       <recent name="$PROJECT_DIR$/frontend" />
       <recent name="$PROJECT_DIR$" />
     </key>
+  </component>
+  <component name="RunManager">
+    <configuration name="Helious Druid" type="Remote">
+      <module name="spacemarine" />
+      <option name="USE_SOCKET_TRANSPORT" value="true" />
+      <option name="SERVER_MODE" value="false" />
+      <option name="SHMEM_ADDRESS" />
+      <option name="HOST" value="127.0.0.1" />
+      <option name="PORT" value="46135" />
+      <option name="AUTO_RESTART" value="false" />
+      <RunnerSettings RunnerId="Debug">
+        <option name="DEBUG_PORT" value="46135" />
+        <option name="LOCAL" value="false" />
+      </RunnerSettings>
+      <method v="2" />
+    </configuration>
   </component>
   <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
   <component name="TaskManager">
@@ -68,7 +108,15 @@
       <option name="project" value="LOCAL" />
       <updated>1795898502850</updated>
     </task>
-    <option name="localTasksCounter" value="2" />
+    <task id="LOCAL-00002" summary="L2 JPA Cache">
+      <option name="closed" value="true" />
+      <created>1795901456444</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1795901456445</updated>
+    </task>
+    <option name="localTasksCounter" value="3" />
     <servers />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
@@ -84,6 +132,28 @@
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="подключен Druid" />
-    <option name="LAST_COMMIT_MESSAGE" value="подключен Druid" />
+    <MESSAGE value="L2 JPA Cache" />
+    <option name="LAST_COMMIT_MESSAGE" value="L2 JPA Cache" />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/config/DataSourceConfig.java</url>
+          <line>53</line>
+          <option name="timeStamp" value="1" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/ru/itmo/spacemarine/config/DataSourceConfig.java</url>
+          <line>58</line>
+          <option name="timeStamp" value="2" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+    <watches-manager>
+      <configuration name="Remote">
+        <watch expression="POOL.getClass().getName()" language="JAVA" />
+      </configuration>
+    </watches-manager>
   </component>
 </project>

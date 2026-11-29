@@ -61,7 +61,7 @@ public class ChapterService {
         });
     }
 
-    public Chapter findOrCreate(ChapterDto dto, String fieldPrefix) {
+    public Chapter findOrCreate(ChapterDto dto) {
         UserPrincipal user = access.requireUser();
         Optional<Chapter> found = uniqueness.findChapterByName(dto.name, null);
         if (found.isEmpty()) {
@@ -71,32 +71,20 @@ public class ChapterService {
         if (!access.canManage(c)) {
             throw new ConflictException("Орден " + c.getName() + " уже существует и принадлежит командующему "
                     + c.getOwner().getLogin() + ". Записать десантника в чужой орден нельзя",
-                    field(fieldPrefix, "name"));
+                    "chapter.name");
         }
         if (c.getMarinesCount() != dto.marinesCount) {
             throw new ConflictException("Орден " + c.getName() + " уже есть, его численность " + c.getMarinesCount()
                     + ", а указано " + dto.marinesCount + ". Укажите ту же численность или выберите орден из списка",
-                    field(fieldPrefix, "marinesCount"));
+                    "chapter.marinesCount");
         }
         return c;
     }
 
     private Chapter insert(ChapterDto dto, UserPrincipal user) {
-        ChapterDto normalized = copyWithName(dto, Names.normalize(dto.name));
-        Chapter saved = repository.save(DtoMapper.toEntity(normalized, users.get(user.id())));
+        Chapter saved = repository.save(new Chapter(Names.normalize(dto.name), dto.marinesCount, users.get(user.id())));
         events.fire(new ChangeEvent(ENTITY, ChangeEvent.Action.CREATED, saved.getId()));
         return saved;
-    }
-
-    private static ChapterDto copyWithName(ChapterDto dto, String name) {
-        ChapterDto d = new ChapterDto();
-        d.name = name;
-        d.marinesCount = dto.marinesCount;
-        return d;
-    }
-
-    private static String field(String prefix, String name) {
-        return prefix == null ? null : prefix + name;
     }
 
     @Transactional(Transactional.TxType.NOT_SUPPORTED) // транзакцию SERIALIZABLE открывает executor

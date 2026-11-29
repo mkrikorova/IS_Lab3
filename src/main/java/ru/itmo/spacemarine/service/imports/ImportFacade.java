@@ -20,18 +20,6 @@ import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/**
- * Сценарий импорта целиком. Сам фасад работает ВНЕ транзакции (NOT_SUPPORTED),
- * а транзакции открывают вызываемые им бины:
- * <pre>
- *  1. history.start(...)        REQUIRES_NEW  -> запись IN_PROGRESS закоммичена сразу
- *  2. разбор и проверка файла    без транзакции (в БД ничего не пишется)
- *  3. importService.importAll   SERIALIZABLE  -> объекты и статус SUCCESS фиксируются вместе
- *  4. history.fail              REQUIRES_NEW  -> ошибка сохраняется после отката
- * </pre>
- * Если бы история писалась в транзакции импорта, при ошибке она откатилась бы вместе
- * с ним, и в истории не осталось бы неуспешных операций.
- */
 @ApplicationScoped
 @Transactional(Transactional.TxType.NOT_SUPPORTED)
 public class ImportFacade {
@@ -50,17 +38,21 @@ public class ImportFacade {
     public ImportResultDto importFile(String fileName, byte[] content) {
         UserPrincipal user = access.requireUser();
         int operationId = history.start(user.id(), fileName);
+        boolean storageAttempted = false;
         try {
             List<SpaceMarineRequest> records = ImportParser.parse(content);
             validate(records);
+            storageAttempted = true;
+            history.prepareFile(operationId, content);
             ImportService.Result result = importService.importAll(operationId, records);
             return new ImportResultDto(operationId, result.added(), result.skipped());
         } catch (RuntimeException e) {
             ErrorDto error = ErrorMapping.describe(e);
             try {
-                history.fail(operationId, summary(error));
-            } catch (RuntimeException historyError) {
-                LOG.log(Level.WARNING, "Не удалось записать ошибку импорта " + operationId, historyError);
+                history.fail(operationId, summary(error), storageAttempted);
+                if (storageAttempted) history.cleanFailed(operationId, null);
+            } catch (RuntimeException cleanupFailure) {
+                LOG.log(Level.WARNING, "Операция импорта " + operationId + " передана восстановлению", cleanupFailure);
             }
             throw new ImportException(error.status, "Импорт номер " + operationId + ": " + error.message, error.details);
         }

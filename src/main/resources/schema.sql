@@ -1,6 +1,6 @@
 -- =====================================================================
 --  ИС «SpaceMarine» — схема БД (PostgreSQL, база studs на pg)
---  Версия для ЛР2: пользователи, владельцы орденов, история импорта.
+--  Версия для ЛР3: история импорта включает ключ файла в S3.
 --  Скрипт идемпотентный: можно запускать повторно (всё пересоздаётся,
 --  ДАННЫЕ УДАЛЯЮТСЯ!).
 --  Запуск:  psql -h pg -d studs -f schema.sql
@@ -125,6 +125,7 @@ CREATE TABLE import_operation (
     user_id       INTEGER      NOT NULL REFERENCES app_user (id) ON DELETE CASCADE,
     status        VARCHAR(20)  NOT NULL DEFAULT 'IN_PROGRESS',
     file_name     VARCHAR(255),
+    object_key    VARCHAR(100),
     added_count   INTEGER,         -- только для SUCCESS
     skipped_count INTEGER,         -- пропущенные полные дубли своих десантников
     error_message TEXT,            -- только для FAILED
